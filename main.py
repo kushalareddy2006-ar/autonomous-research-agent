@@ -1,20 +1,23 @@
-from agents.research_agent import research_company
-from agents.competitor_agent import find_competitors
+from agents.coordinator import generate_complete_report
 
 company = input("Enter Company Name: ")
 
-research_report = research_company(company)
-
-competitor_report = find_competitors(company)
+report = generate_complete_report(company)
 
 print("\n")
-print("=" * 50)
+print("=" * 60)
 print("RESEARCH REPORT")
-print("=" * 50)
-print(research_report)
+print("=" * 60)
+print(report["research"])
 
 print("\n")
-print("=" * 50)
+print("=" * 60)
 print("COMPETITOR ANALYSIS")
-print("=" * 50)
-print(competitor_report)
+print("=" * 60)
+print(report["competitors"])
+
+print("\n")
+print("=" * 60)
+print("SWOT ANALYSIS")
+print("=" * 60)
+print(report["swot"])
