@@ -6,6 +6,7 @@ export default function Home() {
   const [company, setCompany] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<any>(null);
+  const [activeTab, setActiveTab] = useState("research");
 
   const analyzeCompany = async () => {
     if (!company) return;
@@ -24,8 +25,8 @@ export default function Home() {
       });
 
       const data = await response.json();
-
       setResult(data);
+      setActiveTab("research");
     } catch (error) {
       console.error(error);
       alert("Failed to connect to backend.");
@@ -35,11 +36,10 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen bg-gray-100 p-8">
+    <main className="min-h-screen bg-gradient-to-br from-blue-100 via-white to-purple-100 p-8">
+      <div className="max-w-5xl mx-auto bg-white/80 backdrop-blur-md shadow-2xl rounded-3xl p-8 border border-white">
 
-      <div className="max-w-5xl mx-auto bg-white shadow-xl rounded-2xl p-8">
-
-        <h1 className="text-4xl font-bold text-center text-blue-600">
+        <h1 className="text-5xl font-extrabold text-center bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
           🤖 Autonomous Research Agent
         </h1>
 
@@ -48,7 +48,6 @@ export default function Home() {
         </p>
 
         <div className="flex gap-4 mt-8">
-
           <input
             value={company}
             onChange={(e) => setCompany(e.target.value)}
@@ -62,79 +61,115 @@ export default function Home() {
           >
             Analyze
           </button>
-
         </div>
 
         {loading && (
-
           <div className="mt-8 text-center text-xl">
-
             ⏳ Generating Report...
-
           </div>
-
         )}
 
         {result && (
-
           <div className="mt-10">
 
-            <h2 className="text-3xl font-bold mb-4">
+            <h2 className="text-3xl font-bold mb-6">
               {result.company}
             </h2>
 
-            <div className="bg-gray-50 p-6 rounded-lg mb-6">
+            {/* Tabs */}
+            <div className="flex gap-2 mb-6">
 
-              <h3 className="font-bold text-xl mb-2">
+              <button
+                onClick={() => setActiveTab("research")}
+                className={`px-4 py-2 rounded-lg font-medium ${
+                  activeTab === "research"
+                    ? "bg-blue-600 text-white"
+                    : "bg-gray-200"
+                }`}
+              >
                 📊 Research
-              </h3>
+              </button>
 
-              <pre className="whitespace-pre-wrap">
-                {result.report.research}
-              </pre>
-
-            </div>
-
-            <div className="bg-gray-50 p-6 rounded-lg mb-6">
-
-              <h3 className="font-bold text-xl mb-2">
+              <button
+                onClick={() => setActiveTab("competitors")}
+                className={`px-4 py-2 rounded-lg font-medium ${
+                  activeTab === "competitors"
+                    ? "bg-blue-600 text-white"
+                    : "bg-gray-200"
+                }`}
+              >
                 📈 Competitors
-              </h3>
+              </button>
 
-              <pre className="whitespace-pre-wrap">
-                {result.report.competitors}
-              </pre>
-
-            </div>
-
-            <div className="bg-gray-50 p-6 rounded-lg mb-6">
-
-              <h3 className="font-bold text-xl mb-2">
+              <button
+                onClick={() => setActiveTab("swot")}
+                className={`px-4 py-2 rounded-lg font-medium ${
+                  activeTab === "swot"
+                    ? "bg-blue-600 text-white"
+                    : "bg-gray-200"
+                }`}
+              >
                 🧠 SWOT
-              </h3>
-
-              <pre className="whitespace-pre-wrap">
-                {result.report.swot}
-              </pre>
+              </button>
 
             </div>
 
+            {/* Content Area */}
+            <div className="bg-gray-50 p-6 rounded-lg mb-6 shadow">
+
+              {activeTab === "research" && (
+                <>
+                  <h3 className="font-bold text-xl mb-4">
+                    📊 Research Analysis
+                  </h3>
+
+                  <pre className="whitespace-pre-wrap">
+                    {result.report.research}
+                  </pre>
+                </>
+              )}
+
+              {activeTab === "competitors" && (
+                <>
+                  <h3 className="font-bold text-xl mb-4">
+                    📈 Competitor Analysis
+                  </h3>
+
+                  <pre className="whitespace-pre-wrap">
+                    {result.report.competitors}
+                  </pre>
+                </>
+              )}
+
+              {activeTab === "swot" && (
+                <>
+                  <h3 className="font-bold text-xl mb-4">
+                    🧠 SWOT Analysis
+                  </h3>
+
+                  <pre className="whitespace-pre-wrap">
+                    {result.report.swot}
+                  </pre>
+                </>
+              )}
+
+            </div>
+
+            {/* PDF Section */}
             <div className="bg-green-100 p-4 rounded-lg">
+              <h3 className="font-bold">
+                📄 PDF Generated
+              </h3>
 
-              📄 PDF Generated:
-
-              <br />
-
-              {result.pdf}
-
+              <p className="mt-2">
+                {result.pdf}
+              </p>
             </div>
 
           </div>
-
         )}
 
       </div>
-
     </main>
   );
 }
