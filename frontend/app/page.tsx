@@ -154,17 +154,27 @@ export default function Home() {
               )}
 
             </div>
-
-            {/* PDF Section */}
             <div className="bg-green-100 p-4 rounded-lg">
-              <h3 className="font-bold">
-                📄 PDF Generated
-              </h3>
 
-              <p className="mt-2">
-                {result.pdf}
-              </p>
-            </div>
+<h3 className="font-bold">
+    📄 PDF Generated Successfully
+  </h3>
+
+  <p className="mt-2 mb-3">
+    {result.pdf}
+  </p>
+
+<a
+href={`http://127.0.0.1:8000/${result.pdf}`}
+target="_blank"
+rel="noopener noreferrer"
+className="inline-block bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
+
+>
+⬇️ Download PDF
+  </a>
+
+</div>
 
           </div>
         )}
