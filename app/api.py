@@ -1,17 +1,24 @@
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.schemas import ResearchRequest
 
 from agents.coordinator import generate_complete_report
-
 from tools.report_generator import create_pdf_report
+
+from database.crud import save_report, get_all_reports
 
 
 app = FastAPI(
     title="Autonomous Research Agent API",
     version="1.0.0"
 )
+
+# Serve PDF files
+app.mount("/reports", StaticFiles(directory="reports"), name="reports")
+
+# Allow frontend to connect
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000"],
@@ -45,8 +52,20 @@ def research(request: ResearchRequest):
         report
     )
 
+    # Save report to PostgreSQL
+    save_report(
+        request.company_name,
+        str(report),
+        pdf_path
+    )
+
     return {
         "company": request.company_name,
         "report": report,
         "pdf": pdf_path
     }
+
+
+@app.get("/reports")
+def reports():
+    return get_all_reports()

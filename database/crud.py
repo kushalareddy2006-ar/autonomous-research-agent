@@ -22,7 +22,7 @@ def save_report(company_name, report, pdf_path):
 def get_all_reports():
     db = SessionLocal()
 
-    reports = db.query(Report).all()
+    reports = db.query(Report).order_by(Report.id.desc()).all()
 
     db.close()
 
