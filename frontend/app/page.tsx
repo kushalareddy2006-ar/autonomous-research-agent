@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function Home() {
   const [company, setCompany] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<any>(null);
+  const [history, setHistory] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState("research");
 
   const analyzeCompany = async () => {
@@ -27,6 +28,7 @@ export default function Home() {
       const data = await response.json();
       setResult(data);
       setActiveTab("research");
+      loadHistory();
     } catch (error) {
       console.error(error);
       alert("Failed to connect to backend.");
@@ -34,6 +36,19 @@ export default function Home() {
 
     setLoading(false);
   };
+  const loadHistory = async () => {
+  try {
+    const response = await fetch("http://127.0.0.1:8000/reports");
+    const data = await response.json();
+
+    setHistory(data);
+  } catch (error) {
+    console.error(error);
+  }
+};
+useEffect(() => {
+  loadHistory();
+}, []);
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-blue-100 via-white to-purple-100 p-8">
@@ -68,6 +83,51 @@ export default function Home() {
             ⏳ Generating Report...
           </div>
         )}
+        {history.length > 0 && (
+  <div className="mt-10">
+
+    <h2 className="text-2xl font-bold mb-4">
+      📚 Previous Reports
+    </h2>
+
+    <div className="space-y-3">
+
+      {history.map((item: any) => (
+
+        <div
+          key={item.id}
+          className="bg-white border rounded-xl shadow p-4 flex justify-between items-center"
+        >
+
+          <div>
+
+            <h3 className="font-bold text-lg">
+              {item.company_name}
+            </h3>
+
+            <p className="text-gray-500 text-sm">
+              Report ID: {item.id}
+            </p>
+
+          </div>
+
+          <a
+            href={`http://127.0.0.1:8000/${item.pdf_path}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
+          >
+            📥 Download
+          </a>
+
+        </div>
+
+      ))}
+
+    </div>
+
+  </div>
+)}
 
         {result && (
           <div className="mt-10">
