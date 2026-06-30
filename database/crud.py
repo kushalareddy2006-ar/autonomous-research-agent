@@ -27,3 +27,28 @@ def get_all_reports():
     db.close()
 
     return reports
+def get_dashboard_stats():
+    db = SessionLocal()
+
+    reports = db.query(Report).all()
+
+    total_reports = len(reports)
+
+    companies = list(
+        set(report.company_name for report in reports)
+    )
+
+    total_companies = len(companies)
+
+    latest_company = (
+        reports[-1].company_name if reports else "None"
+    )
+
+    db.close()
+
+    return {
+        "total_reports": total_reports,
+        "total_companies": total_companies,
+        "total_pdfs": total_reports,
+        "latest_company": latest_company,
+    }

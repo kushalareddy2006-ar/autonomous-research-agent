@@ -1,3 +1,4 @@
+from database.crud import get_dashboard_stats
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
@@ -69,3 +70,6 @@ def research(request: ResearchRequest):
 @app.get("/reports")
 def reports():
     return get_all_reports()
+@app.get("/dashboard")
+def dashboard():
+    return get_dashboard_stats()

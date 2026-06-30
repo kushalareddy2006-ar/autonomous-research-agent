@@ -8,6 +8,7 @@ export default function Home() {
   const [result, setResult] = useState<any>(null);
   const [history, setHistory] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState("research");
+  const [stats, setStats] = useState<any>(null);
 
   const analyzeCompany = async () => {
     if (!company) return;
@@ -29,6 +30,7 @@ export default function Home() {
       setResult(data);
       setActiveTab("research");
       loadHistory();
+      loadDashboard();
     } catch (error) {
       console.error(error);
       alert("Failed to connect to backend.");
@@ -46,8 +48,19 @@ export default function Home() {
     console.error(error);
   }
 };
+const loadDashboard = async () => {
+  try {
+    const response = await fetch("http://127.0.0.1:8000/dashboard");
+    const data = await response.json();
+
+    setStats(data);
+  } catch (error) {
+    console.error(error);
+  }
+};
 useEffect(() => {
   loadHistory();
+  loadDashboard();
 }, []);
 
   return (
@@ -79,10 +92,44 @@ useEffect(() => {
         </div>
 
         {loading && (
+          
           <div className="mt-8 text-center text-xl">
             ⏳ Generating Report...
           </div>
         )}
+        {stats && (
+  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+
+    <div className="bg-white rounded-xl shadow-lg p-5 text-center">
+      <h3 className="text-gray-500">📄 Reports</h3>
+      <p className="text-3xl font-bold text-blue-600">
+        {stats.total_reports}
+      </p>
+    </div>
+
+    <div className="bg-white rounded-xl shadow-lg p-5 text-center">
+      <h3 className="text-gray-500">🏢 Companies</h3>
+      <p className="text-3xl font-bold text-purple-600">
+        {stats.total_companies}
+      </p>
+    </div>
+
+    <div className="bg-white rounded-xl shadow-lg p-5 text-center">
+      <h3 className="text-gray-500">📑 PDFs</h3>
+      <p className="text-3xl font-bold text-green-600">
+        {stats.total_pdfs}
+      </p>
+    </div>
+
+    <div className="bg-white rounded-xl shadow-lg p-5 text-center">
+      <h3 className="text-gray-500">📅 Latest</h3>
+      <p className="text-xl font-bold text-red-500">
+        {stats.latest_company}
+      </p>
+    </div>
+
+  </div>
+)}
         {history.length > 0 && (
   <div className="mt-10">
 
@@ -171,7 +218,7 @@ useEffect(() => {
               >
                 🧠 SWOT
               </button>
-
+                
             </div>
 
             {/* Content Area */}
