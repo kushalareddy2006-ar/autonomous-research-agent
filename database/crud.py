@@ -52,3 +52,15 @@ def get_dashboard_stats():
         "total_pdfs": total_reports,
         "latest_company": latest_company,
     }
+def delete_report(report_id):
+    db = SessionLocal()
+
+    report = db.query(Report).filter(Report.id == report_id).first()
+
+    if report:
+        db.delete(report)
+        db.commit()
+
+    db.close()
+
+    return {"message": "Deleted Successfully"}

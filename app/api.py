@@ -2,6 +2,7 @@ from database.crud import get_dashboard_stats
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+from database.crud import delete_report
 
 from app.schemas import ResearchRequest
 
@@ -17,7 +18,7 @@ app = FastAPI(
 )
 
 # Serve PDF files
-app.mount("/reports", StaticFiles(directory="reports"), name="reports")
+app.mount("/pdfs", StaticFiles(directory="reports"), name="pdfs")
 
 # Allow frontend to connect
 app.add_middleware(
@@ -73,3 +74,6 @@ def reports():
 @app.get("/dashboard")
 def dashboard():
     return get_dashboard_stats()
+@app.delete("/reports/{report_id}")
+def remove_report(report_id: int):
+    return delete_report(report_id)

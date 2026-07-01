@@ -9,6 +9,7 @@ export default function Home() {
   const [history, setHistory] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState("research");
   const [stats, setStats] = useState<any>(null);
+  const [search, setSearch] = useState("");
 
   const analyzeCompany = async () => {
     if (!company) return;
@@ -62,6 +63,33 @@ useEffect(() => {
   loadHistory();
   loadDashboard();
 }, []);
+const deleteReport = async (id: number) => {
+  const confirmDelete = confirm(
+    "Are you sure you want to delete this report?"
+  );
+
+  if (!confirmDelete) return;
+
+  try {
+    const response = await fetch(
+      `http://127.0.0.1:8000/reports/${id}`,
+      {
+        method: "DELETE",
+      }
+    );
+
+    console.log("Status:", response.status);
+
+    const data = await response.json();
+    console.log(data);
+
+    loadHistory();
+    loadDashboard();
+
+  } catch (error) {
+    console.error(error);
+  }
+};
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-blue-100 via-white to-purple-100 p-8">
@@ -136,10 +164,21 @@ useEffect(() => {
     <h2 className="text-2xl font-bold mb-4">
       📚 Previous Reports
     </h2>
+    <input
+  type="text"
+  placeholder="🔍 Search reports..."
+  value={search}
+  onChange={(e) => setSearch(e.target.value)}
+  className="w-full border rounded-lg px-4 py-3 mb-4"
+/>
 
     <div className="space-y-3">
 
-      {history.map((item: any) => (
+      {history.filter((item: any) =>
+    item.company_name
+      .toLowerCase()
+      .includes(search.toLowerCase())
+  ).map((item: any) => (
 
         <div
           key={item.id}
@@ -158,14 +197,25 @@ useEffect(() => {
 
           </div>
 
-          <a
-            href={`http://127.0.0.1:8000/${item.pdf_path}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
-          >
-            📥 Download
-          </a>
+          <div className="flex gap-2">
+
+  <a
+    href={`http://127.0.0.1:8000/pdfs/${item.pdf_path.replace("reports/", "")}`}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
+  >
+    📥 Download
+  </a>
+
+  <button
+    onClick={() => deleteReport(item.id)}
+    className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700"
+  >
+    🗑 Delete
+  </button>
+
+</div>
 
         </div>
 
@@ -272,7 +322,7 @@ useEffect(() => {
   </p>
 
 <a
-href={`http://127.0.0.1:8000/${result.pdf}`}
+href={`http://127.0.0.1:8000/pdfs/${result.pdf.replace("reports/", "")}`}
 target="_blank"
 rel="noopener noreferrer"
 className="inline-block bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
