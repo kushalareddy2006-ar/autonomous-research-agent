@@ -1,7 +1,12 @@
-from database.crud import get_dashboard_stats
+import json
+import os
+
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+
+from database.crud import get_dashboard_stats
 from database.crud import delete_report
 
 from app.schemas import ResearchRequest
@@ -11,6 +16,12 @@ from tools.report_generator import create_pdf_report
 
 from database.crud import save_report, get_all_reports
 
+load_dotenv()
+
+frontend_urls = os.getenv("FRONTEND_URL") or "http://localhost:3000"
+allowed_origins = [
+    origin.strip() for origin in frontend_urls.split(",") if origin.strip()
+]
 
 app = FastAPI(
     title="Autonomous Research Agent API",
@@ -23,7 +34,7 @@ app.mount("/pdfs", StaticFiles(directory="reports"), name="pdfs")
 # Allow frontend to connect
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -57,7 +68,7 @@ def research(request: ResearchRequest):
     # Save report to PostgreSQL
     save_report(
         request.company_name,
-        str(report),
+        json.dumps(report),
         pdf_path
     )
 

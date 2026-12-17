@@ -1,11 +1,7 @@
-from tools.web_search import search_company
 from tools.gemini_client import model
 
 
-def research_company(company_name):
-
-    latest_info = search_company(company_name)
-
+def research_company(company_name, latest_info):
     prompt = f"""
     You are a professional business analyst.
 

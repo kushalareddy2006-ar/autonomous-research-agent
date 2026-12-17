@@ -1,66 +1,60 @@
+from fastapi import HTTPException
+
 from database.db import SessionLocal
 from database.models import Report
 
 
 def save_report(company_name, report, pdf_path):
     db = SessionLocal()
+    try:
+        new_report = Report(
+            company_name=company_name,
+            report=report,
+            pdf_path=pdf_path
+        )
 
-    new_report = Report(
-        company_name=company_name,
-        report=report,
-        pdf_path=pdf_path
-    )
-
-    db.add(new_report)
-    db.commit()
-    db.refresh(new_report)
-    db.close()
-
-    return new_report
+        db.add(new_report)
+        db.commit()
+        db.refresh(new_report)
+        return new_report
+    finally:
+        db.close()
 
 
 def get_all_reports():
     db = SessionLocal()
+    try:
+        return db.query(Report).order_by(Report.id.desc()).all()
+    finally:
+        db.close()
 
-    reports = db.query(Report).order_by(Report.id.desc()).all()
-
-    db.close()
-
-    return reports
 def get_dashboard_stats():
     db = SessionLocal()
+    try:
+        reports = db.query(Report).all()
+        total_reports = len(reports)
+        total_companies = len({report.company_name for report in reports})
+        latest_report = db.query(Report).order_by(Report.id.desc()).first()
+        latest_company = latest_report.company_name if latest_report else "None"
 
-    reports = db.query(Report).all()
+        return {
+            "total_reports": total_reports,
+            "total_companies": total_companies,
+            "total_pdfs": total_reports,
+            "latest_company": latest_company,
+        }
+    finally:
+        db.close()
 
-    total_reports = len(reports)
-
-    companies = list(
-        set(report.company_name for report in reports)
-    )
-
-    total_companies = len(companies)
-
-    latest_company = (
-        reports[-1].company_name if reports else "None"
-    )
-
-    db.close()
-
-    return {
-        "total_reports": total_reports,
-        "total_companies": total_companies,
-        "total_pdfs": total_reports,
-        "latest_company": latest_company,
-    }
 def delete_report(report_id):
     db = SessionLocal()
+    try:
+        report = db.query(Report).filter(Report.id == report_id).first()
+        if report is None:
+            raise HTTPException(status_code=404, detail="Report not found")
 
-    report = db.query(Report).filter(Report.id == report_id).first()
-
-    if report:
         db.delete(report)
         db.commit()
-
-    db.close()
-
-    return {"message": "Deleted Successfully"}
+        return {"message": "Deleted Successfully"}
+    finally:
+        db.close()
