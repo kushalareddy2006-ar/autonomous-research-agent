@@ -29,6 +29,7 @@ app = FastAPI(
 )
 
 # Serve PDF files
+os.makedirs("reports", exist_ok=True)
 app.mount("/pdfs", StaticFiles(directory="reports"), name="pdfs")
 
 # Allow frontend to connect
