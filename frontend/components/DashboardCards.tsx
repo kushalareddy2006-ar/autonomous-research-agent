@@ -1,41 +1,39 @@
 type Props = {
-  stats: any;
+  stats: {
+    total_reports: number;
+    total_companies: number;
+    total_pdfs: number;
+    latest_company: string;
+  } | null;
 };
 
 export default function DashboardCards({ stats }: Props) {
   if (!stats) return null;
 
+  const cards = [
+    { label: "Reports generated", value: stats.total_reports },
+    { label: "Companies researched", value: stats.total_companies },
+    { label: "PDF reports", value: stats.total_pdfs },
+    { label: "Latest company", value: stats.latest_company },
+  ];
+
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
-
-      <div className="bg-white rounded-xl shadow-lg p-5 text-center hover:shadow-2xl transition">
-        <h3 className="text-gray-500">📄 Reports</h3>
-        <p className="text-3xl font-bold text-blue-600">
-          {stats.total_reports}
-        </p>
+    <section aria-label="Research overview">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {cards.map((card) => (
+          <div
+            key={card.label}
+            className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+          >
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {card.label}
+            </h2>
+            <p className="mt-3 truncate text-2xl font-semibold text-slate-900">
+              {card.value}
+            </p>
+          </div>
+        ))}
       </div>
-
-      <div className="bg-white rounded-xl shadow-lg p-5 text-center hover:shadow-2xl transition">
-        <h3 className="text-gray-500">🏢 Companies</h3>
-        <p className="text-3xl font-bold text-purple-600">
-          {stats.total_companies}
-        </p>
-      </div>
-
-      <div className="bg-white rounded-xl shadow-lg p-5 text-center hover:shadow-2xl transition">
-        <h3 className="text-gray-500">📑 PDFs</h3>
-        <p className="text-3xl font-bold text-green-600">
-          {stats.total_pdfs}
-        </p>
-      </div>
-
-      <div className="bg-white rounded-xl shadow-lg p-5 text-center hover:shadow-2xl transition">
-        <h3 className="text-gray-500">📅 Latest</h3>
-        <p className="text-xl font-bold text-red-500">
-          {stats.latest_company}
-        </p>
-      </div>
-
-    </div>
+    </section>
   );
 }
