@@ -6,8 +6,10 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
+from database.db import Base, engine
 from database.crud import get_dashboard_stats
 from database.crud import delete_report
+from database import models
 
 from app.schemas import ResearchRequest
 
@@ -20,8 +22,15 @@ load_dotenv()
 
 frontend_urls = os.getenv("FRONTEND_URL") or "http://localhost:3000"
 allowed_origins = [
-    origin.strip() for origin in frontend_urls.split(",") if origin.strip()
+    origin.strip().rstrip("/")
+    for origin in frontend_urls.split(",")
+    if origin.strip()
 ]
+vercel_origin = "https://autonomous-research-agent-seven.vercel.app"
+if vercel_origin not in allowed_origins:
+    allowed_origins.append(vercel_origin)
+
+Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="Autonomous Research Agent API",
